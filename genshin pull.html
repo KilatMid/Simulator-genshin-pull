@@ -1,0 +1,129 @@
+from pathlib import Path
+
+html = r'''<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <title>Wish Simulator | Character Event Wish</title>
+  <style>
+    :root {
+      --bg: #101a22;
+      --panel: rgba(18, 31, 41, .94);
+      --panel-2: rgba(28, 43, 53, .92);
+      --gold: #d8b879;
+      --gold-soft: #f0d9a4;
+      --text: #f4f0e7;
+      --muted: #aeb9bc;
+      --line: rgba(216, 184, 121, .28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 78% 12%, rgba(80, 111, 119, .24), transparent 34%),
+        radial-gradient(ellipse at 15% 85%, rgba(141, 111, 67, .15), transparent 38%),
+        linear-gradient(135deg, #0c151c, #172630 55%, #101820);
+    }
+    .page { width: min(1080px, 100% - 32px); margin: 0 auto; padding: 26px 0 44px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .brand { letter-spacing: .16em; text-transform: uppercase; color: var(--gold-soft); font-size: 12px; }
+    .tag { border: 1px solid var(--line); color: var(--gold-soft); padding: 7px 11px; border-radius: 999px; font: 11px Arial, sans-serif; letter-spacing: .08em; }
+    .banner {
+      position: relative; overflow: hidden; min-height: 360px; border: 1px solid var(--line);
+      border-radius: 18px; background:
+        linear-gradient(90deg, rgba(8, 17, 24, .96) 0%, rgba(8, 17, 24, .82) 45%, rgba(8, 17, 24, .2) 100%),
+        radial-gradient(circle at 78% 40%, rgba(210, 185, 133, .28), transparent 24%),
+        linear-gradient(130deg, #314a53, #172630 60%, #6b5a43);
+      box-shadow: 0 22px 60px rgba(0,0,0,.28);
+      display: flex; align-items: center; padding: clamp(24px, 5vw, 52px);
+    }
+    .banner:after {
+      content: "✧"; position: absolute; right: 13%; top: 8%; color: rgba(245,224,177,.55);
+      font-size: clamp(110px, 23vw, 230px); text-shadow: 0 0 50px rgba(240,217,164,.3);
+    }
+    .banner-copy { position: relative; z-index: 1; max-width: 540px; }
+    .eyebrow { color: var(--gold-soft); font: 11px Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+    h1 { font-size: clamp(34px, 6vw, 62px); line-height: .98; font-weight: 400; margin: 15px 0 12px; }
+    .subtitle { color: #d5d9d5; font: 14px/1.6 Arial, sans-serif; max-width: 390px; }
+    .banner-note { margin-top: 25px; color: var(--gold-soft); font: 11px Arial, sans-serif; letter-spacing: .08em; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .stat, .results, .wish-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+    .stat { padding: 16px 18px; }
+    .stat-label { color: var(--muted); font: 10px Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+    .stat-value { margin-top: 8px; font-size: 25px; color: var(--gold-soft); }
+    .content { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+    .wish-panel, .results { padding: 20px; }
+    h2 { margin: 0 0 14px; font-size: 20px; font-weight: 400; }
+    .wish-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      min-height: 54px; border: 1px solid rgba(240,217,164,.55); border-radius: 9px;
+      background: linear-gradient(180deg, #d9bd83, #ad8951); color: #1c2021;
+      font: bold 13px Arial, sans-serif; letter-spacing: .04em; cursor: not-allowed; opacity: .72;
+    }
+    button span { display: block; font-size: 10px; font-weight: 400; margin-top: 4px; }
+    .hint { color: var(--muted); font: 11px/1.5 Arial, sans-serif; margin: 13px 0 0; }
+    .empty {
+      min-height: 120px; border: 1px dashed rgba(216,184,121,.28); border-radius: 9px;
+      display: grid; place-items: center; text-align: center; padding: 18px; color: var(--muted);
+      font: 12px/1.6 Arial, sans-serif;
+    }
+    footer { margin-top: 20px; color: #819096; text-align: center; font: 10px/1.6 Arial, sans-serif; }
+    @media (max-width: 680px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .content { grid-template-columns: 1fr; }
+      .banner { min-height: 320px; }
+      .banner:after { right: 2%; top: 16%; opacity: .6; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand">A wish simulator</div>
+      <div class="tag">PROTOTYPE · PHASE 01</div>
+    </header>
+
+    <section class="banner" aria-label="Character event wish banner">
+      <div class="banner-copy">
+        <div class="eyebrow">Character Event Wish</div>
+        <h1>Oath of<br>Starlit Dawn</h1>
+        <p class="subtitle">Sebuah ruang uji untuk simulasi wish karakter. Banner, statistik, dan hasil gacha akan dikembangkan bertahap.</p>
+        <div class="banner-note">LIMITED CHARACTER EVENT · FAN-MADE PROJECT</div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Wish statistics">
+      <div class="stat"><div class="stat-label">Primogems</div><div class="stat-value">16,000</div></div>
+      <div class="stat"><div class="stat-label">Total wishes</div><div class="stat-value">0</div></div>
+      <div class="stat"><div class="stat-label">Current pity</div><div class="stat-value">0 / 90</div></div>
+    </section>
+
+    <section class="content">
+      <div class="wish-panel">
+        <h2>Make a wish</h2>
+        <div class="wish-buttons">
+          <button type="button" disabled>Wish ×1<span>160 Primogems</span></button>
+          <button type="button" disabled>Wish ×10<span>1,600 Primogems</span></button>
+        </div>
+        <p class="hint">Tombol belum aktif pada tahap pertama. Tahap berikutnya akan menambahkan sistem random wish dan pengurangan Primogems.</p>
+      </div>
+      <div class="results">
+        <h2>Wish results</h2>
+        <div class="empty">Hasil wish akan muncul di sini.<br>Semoga keberuntunganmu tidak sedang cuti.</div>
+      </div>
+    </section>
+
+    <footer>
+      Fan-made simulator prototype. Not affiliated with or endorsed by HoYoverse.<br>
+      Character names, official artwork, and the wish probability system will be handled in later development stages.
+    </footer>
+  </main>
+</body>
+</html>
+'''
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path} ({path.stat().st_size:,} bytes)")
