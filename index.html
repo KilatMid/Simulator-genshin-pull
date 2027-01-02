@@ -1,1 +1,339 @@
-tai
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genshin Wish Simulator</title>
+<style>
+:root{--gold:#e7bd68;--ink:#27313a;--panel:rgba(24,34,45,.88);--muted:#c5cbd0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:#fff;background:linear-gradient(135deg,#172b3a,#344c5d 55%,#1d2935);padding:24px}
+.wrap{max-width:1050px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;color:#f4d89a;font-size:clamp(25px,4vw,38px)}
+.sub{color:#d5dce1;margin-top:7px}
+.pill,.panel{background:var(--panel);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:16px;box-shadow:0 10px 30px #0002}
+.pill{font-weight:bold;color:#ffe2a0}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.banner{min-height:260px;border-radius:18px;padding:25px;background:linear-gradient(110deg,#263c50,#657b87);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.banner:after{content:"✦";position:absolute;font-size:210px;color:#ffffff12;right:25px;top:10px}
+.tag{color:#f8d995;font-weight:bold;letter-spacing:1px}
+.banner h2{font-size:32px;margin:12px 0}
+.banner p{color:#e5e9ec;max-width:440px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:#101a24a8;border-radius:12px;padding:12px}
+.stat small{display:block;color:var(--muted);margin-bottom:6px}
+.stat strong{font-size:22px;color:#ffe0a0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:11px;padding:13px 20px;font-weight:bold;font-size:15px;cursor:pointer;background:linear-gradient(#f6dda2,#d7ad5b);color:#27313a}
+button.secondary{background:#465765;color:white;border:1px solid #8796a0}
+button:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:#cbd4da;line-height:1.55}
+.rategrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rate{background:#111d27;border-radius:10px;padding:10px}
+.rate b{display:block;color:#ffe0a0;font-size:18px;margin-top:4px}
+.history{max-height:430px;overflow:auto}
+.item{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff18}
+.five{color:#ffd46d}
+.four{color:#bb9aff}
+.three{color:#a9d6e8}
+.muted{color:#bdc7ce}
+.status{margin-top:12px;color:#ffe0a0;min-height:20px}
+@media(max-width:760px){
+body{padding:14px}
+.grid{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Character Event Wish</h1>
+      <div class="sub">Genshin-style wish simulator · versi eksperimen</div>
+    </div>
+    <div class="pill">💎 Primogem: <span id="primogems">16000</span></div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div class="banner">
+        <div>
+          <div class="tag">EVENT WISH · LIMITED CHARACTER</div>
+          <h2 id="featuredName">Featured 5★ Character</h2>
+          <p>Rate-up karakter 5★ pilihan. Nama karakter dan daftar rate-up dapat diganti nanti melalui konfigurasi kode.</p>
+        </div>
+        <div class="muted">Character Event Wish · Wish ×1 / Wish ×10</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>Total Wish</small><strong id="totalWishes">0</strong></div>
+        <div class="stat"><small>5★ Pity</small><strong id="pity5">0 / 90</strong></div>
+        <div class="stat"><small>4★ Pity</small><strong id="pity4">0 / 10</strong></div>
+        <div class="stat"><small>Featured 5★</small><strong id="guarantee5">No</strong></div>
+        <div class="stat"><small>Featured 4★</small><strong id="guarantee4">No</strong></div>
+        <div class="stat"><small>CR loss streak</small><strong id="crStreak">0 / 3</strong></div>
+      </div>
+
+      <div class="panel">
+        <div><b>Wish Rates · Character Event Wish</b></div>
+        <div class="rategrid">
+          <div class="rate">5★ base rate<b>0,6%</b></div>
+          <div class="rate">5★ consolidated rate<b>1,6%</b></div>
+          <div class="rate">Featured 5★ consolidated<b>55%</b></div>
+          <div class="rate">5★ hard pity<b>90 Wish</b></div>
+          <div class="rate">4★ base rate<b>5,1%</b></div>
+          <div class="rate">4★ consolidated rate<b>13%</b></div>
+        </div>
+
+        <p class="note">
+          Soft pity dimodelkan mulai Wish ke-74 dengan kenaikan peluang bertahap.
+          Rumus detail soft pity bukan angka resmi yang dipublikasikan HoYoverse.
+          Angka 55% adalah peluang keseluruhan Featured 5★ setelah memperhitungkan
+          Capturing Radiance, bukan base rate per wish.
+        </p>
+
+        <div class="actions">
+          <button id="wish1">Wish ×1</button>
+          <button id="wish10">Wish ×10</button>
+          <button class="secondary" id="reset">Reset Simulator</button>
+        </div>
+
+        <!-- FITUR BARU: TAMBAH PRIMOGEM -->
+        <div style="margin-top:18px">
+          <b>Tambah Primogem</b>
+          <div class="actions" style="margin-top:10px">
+            <button class="secondary" id="add160">+160 Primogem</button>
+            <button class="secondary" id="add1600">+1.600 Primogem</button>
+          </div>
+          <p class="note">
+            Tombol ini menambahkan Primogem untuk keperluan simulasi.
+          </p>
+        </div>
+
+        <div class="status" id="status"></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h3 style="margin-top:0">Wish History</h3>
+      <div class="note">Hasil terbaru muncul paling atas.</div>
+      <div class="history" id="history">
+        <p class="muted">Belum ada wish.</p>
+      </div>
+    </aside>
+  </div>
+
+  <p class="note" style="margin-top:16px">
+    Catatan: simulator ini khusus Character Event Wish. Pity dan guarantee disimpan
+    selama halaman tidak di-reset; belum menggunakan penyimpanan permanen browser.
+    Ini model edukasi, bukan replika internal server HoYoverse.
+  </p>
+</div>
+
+<script>
+const CONFIG = {
+  startingPrimogems: 16000,
+  featured5: "Featured 5★ Character",
+  standard5: ["Jean", "Diluc", "Keqing", "Mona", "Qiqi", "Tighnari", "Dehya"],
+  featured4: ["Featured 4★ Character A", "Featured 4★ Character B", "Featured 4★ Character C"],
+  standard4: ["Standard 4★ Character A", "Standard 4★ Character B", "Standard 4★ Character C"],
+  threeStar: ["3★ Weapon"]
+};
+
+let state;
+
+function freshState(){
+  return {
+    primogems:CONFIG.startingPrimogems,
+    total:0,
+    pity5:0,
+    pity4:0,
+    guarantee5:false,
+    guarantee4:false,
+    crLossStreak:0,
+    crGuaranteed:false,
+    history:[]
+  };
+}
+
+state=freshState();
+document.getElementById("featuredName").textContent=CONFIG.featured5;
+
+function pick(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function fiveStarChance(nextPity){
+  if(nextPity>=90) return 1;
+  if(nextPity<74) return 0.006;
+  return Math.min(1,0.006 + 0.06*(nextPity-73));
+}
+
+function rollFiveStar(){
+  let name, rarity="5★", detail="";
+
+  if(state.guarantee5){
+    name=CONFIG.featured5;
+    state.guarantee5=false;
+    detail="Featured Guarantee";
+  } else if(state.crGuaranteed){
+    name=CONFIG.featured5;
+    state.crGuaranteed=false;
+    state.crLossStreak=0;
+    detail="Capturing Radiance Guarantee";
+  } else {
+    if(Math.random()<0.55){
+      name=CONFIG.featured5;
+      state.crLossStreak=0;
+      detail="Featured 55% / Capturing Radiance model";
+    } else {
+      name=pick(CONFIG.standard5);
+      state.guarantee5=true;
+      state.crLossStreak++;
+      detail="50/50 loss";
+
+      if(state.crLossStreak>=3) state.crGuaranteed=true;
+    }
+  }
+
+  state.pity5=0;
+  state.pity4=0;
+  return {rarity,name,detail};
+}
+
+function rollFourStar(){
+  let name,detail="";
+
+  if(state.guarantee4){
+    name=pick(CONFIG.featured4);
+    state.guarantee4=false;
+    detail="Featured 4★ Guarantee";
+  } else if(Math.random()<0.5){
+    name=pick(CONFIG.featured4);
+    detail="Featured 4★";
+  } else {
+    name=pick(CONFIG.standard4);
+    state.guarantee4=true;
+    detail="4★ non-featured";
+  }
+
+  state.pity4=0;
+  return {rarity:"4★",name,detail};
+}
+
+function rollOne(){
+  state.total++;
+  state.pity5++;
+  state.pity4++;
+
+  let result;
+  const p5=fiveStarChance(state.pity5);
+
+  if(Math.random()<p5){
+    result=rollFiveStar();
+  } else if(state.pity4>=10 || Math.random()<0.051){
+    result=rollFourStar();
+  } else {
+    result={rarity:"3★",name:pick(CONFIG.threeStar),detail:""};
+  }
+
+  state.history.unshift({...result,index:state.total});
+  return result;
+}
+
+function doWish(count){
+  const cost=count*160;
+
+  if(state.primogems<cost){
+    document.getElementById("status").textContent="Primogem tidak cukup untuk wish ini.";
+    return;
+  }
+
+  state.primogems-=cost;
+
+  let results=[];
+  for(let i=0;i<count;i++) results.push(rollOne());
+
+  document.getElementById("status").textContent=`Berhasil melakukan ${count} wish.`;
+  render();
+}
+
+/* FITUR BARU: MENAMBAHKAN PRIMOGEM */
+function addPrimogems(amount){
+  state.primogems+=amount;
+
+  document.getElementById("status").textContent=
+    `Berhasil menambahkan ${amount.toLocaleString("id-ID")} Primogem.`;
+
+  render();
+}
+
+function render(){
+  document.getElementById("primogems").textContent=
+    state.primogems.toLocaleString("id-ID");
+
+  document.getElementById("totalWishes").textContent=state.total;
+  document.getElementById("pity5").textContent=`${state.pity5} / 90`;
+  document.getElementById("pity4").textContent=`${state.pity4} / 10`;
+  document.getElementById("guarantee5").textContent=state.guarantee5?"Yes":"No";
+  document.getElementById("guarantee4").textContent=state.guarantee4?"Yes":"No";
+
+  document.getElementById("crStreak").textContent=
+    `${state.crLossStreak} / 3${state.crGuaranteed?" · CR Ready":""}`;
+
+  document.getElementById("wish1").disabled=state.primogems<160;
+  document.getElementById("wish10").disabled=state.primogems<1600;
+
+  const hist=document.getElementById("history");
+
+  if(!state.history.length){
+    hist.innerHTML='<p class="muted">Belum ada wish.</p>';
+    return;
+  }
+
+  hist.innerHTML=state.history.slice(0,100).map(x=>{
+    const cls=x.rarity==="5★"?"five":x.rarity==="4★"?"four":"three";
+
+    return `<div class="item">
+      <div>
+        <b class="${cls}">${escapeHtml(x.rarity)} · ${escapeHtml(x.name)}</b>
+        <div class="note">${escapeHtml(x.detail||"")}</div>
+      </div>
+      <span class="muted">#${x.index}</span>
+    </div>`;
+  }).join("");
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+document.getElementById("wish1").addEventListener("click",()=>doWish(1));
+document.getElementById("wish10").addEventListener("click",()=>doWish(10));
+
+/* EVENT LISTENER TOMBOL PRIMOGEM */
+document.getElementById("add160").addEventListener("click",()=>addPrimogems(160));
+document.getElementById("add1600").addEventListener("click",()=>addPrimogems(1600));
+
+document.getElementById("reset").addEventListener("click",()=>{
+  if(confirm("Reset semua Primogem, pity, guarantee, dan riwayat wish?")){
+    state=freshState();
+    document.getElementById("status").textContent="Simulator berhasil di-reset.";
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
